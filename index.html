@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GCDir v3.0 | Director's Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: ['class', '[data-theme="dark"]'],
+        theme: {
+          extend: {
+            colors: {
+              // Custom colors can be added here if needed
+            },
+            boxShadow: {
+              'glow': '0 0 15px rgba(59, 130, 246, 0.5)',
+              'inner-light': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.05)',
+            }
+          }
+        }
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* --- Light Mode (Corporate Tech Clean) --- */
+            --md-sys-color-background: #f8fafc; /* Slate 50 */
+            --md-sys-color-on-background: #0f172a;
+            
+            /* Surfaces */
+            --md-sys-color-surface: #ffffff; 
+            --md-sys-color-surface-dim: #f1f5f9;
+            
+            --md-sys-color-surface-container-lowest: #ffffff;
+            --md-sys-color-surface-container-low: #f1f5f9; /* Slate 100 */
+            --md-sys-color-surface-container: #ffffff; 
+            --md-sys-color-surface-container-high: #e2e8f0; /* Slate 200 - Hover */
+            --md-sys-color-surface-container-highest: #cbd5e1; /* Slate 300 - Active */
+            
+            /* Content */
+            --md-sys-color-on-surface: #1e293b; /* Slate 800 */
+            --md-sys-color-on-surface-variant: #64748b; /* Slate 500 */
+            
+            /* Borders */
+            --md-sys-color-outline: #cbd5e1; /* Slate 300 - Clear border */
+            --md-sys-color-outline-variant: #e2e8f0; /* Slate 200 - Subtle divider */
+
+            /* Primary: Tech Blue */
+            --md-sys-color-primary: #2563eb; 
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-primary-container: #eff6ff; /* Blue 50 */
+            --md-sys-color-on-primary-container: #1d4ed8; /* Blue 700 */
+
+            /* Secondary: Slate/Silver */
+            --md-sys-color-secondary: #475569;
+            --md-sys-color-secondary-container: #f1f5f9;
+            --md-sys-color-on-secondary-container: #0f172a;
+
+            /* Tertiary: Alert/Signal */
+            --md-sys-color-tertiary: #f59e0b; 
+            
+            /* Glass Effects - Light */
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-input: rgba(241, 245, 249, 0.5);
+        }
+
+        body {
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            margin: 0;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Tech Grid Texture - Adaptive & Subtle */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(var(--md-sys-color-outline-variant) 1px, transparent 1px),
+                linear-gradient(90deg, var(--md-sys-color-outline-variant) 1px, transparent 1px);
+            background-size: 60px 60px; /* Wider grid for v3.0 */
+            opacity: 0.15; 
+            pointer-events: none;
+            z-index: -1;
+            mask-image: radial-gradient(circle at 50% 0%, black 10%, transparent 80%);
+        }
+
+        /* Global Selection Color */
+        ::selection {
+            background-color: rgba(59, 130, 246, 0.3); /* Indigo/Blue */
+            color: white;
+        }
+
+        /* Refined Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--md-sys-color-outline);
+            border-radius: 4px; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: var(--md-sys-color-on-surface-variant);
+        }
+        
+        /* Modern Tech Surface - Unified Card Style */
+        .m3-surface {
+            background-color: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px; /* More rounded for v3 */
+            box-shadow: 0 4px 30px -4px rgba(0, 0, 0, 0.1); 
+            transition: all 0.2s ease;
+        }
+
+        /* Typography Refinement */
+        h1, h2, h3, h4, h5, h6 {
+            letter-spacing: -0.025em; 
+            color: var(--md-sys-color-on-surface);
+        }
+        
+        button {
+            letter-spacing: 0.025em;
+        }
+
+        /* Input Modernization */
+        .m3-input {
+            background-color: var(--glass-input);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            color: var(--md-sys-color-on-surface);
+            font-size: 0.875rem;
+        }
+        .m3-input:focus {
+            background-color: var(--md-sys-color-surface);
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
+            outline: none;
+        }
+        
+        /* --- Animation Polyfills --- */
+        
+        .animate-progress-indefinite {
+          animation: progress-indefinite 1.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes progress-indefinite {
+          0% { transform: translateX(-100%); }
+          50% { transform: translateX(0%); }
+          100% { transform: translateX(100%); }
+        }
+
+        /* Animate In Base */
+        .animate-in {
+            animation-duration: 0.4s; /* Slower, more cinematic */
+            animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            animation-fill-mode: forwards;
+            opacity: 0;
+        }
+
+        .fade-in { animation-name: fadeIn; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .zoom-in-95 { animation-name: zoomIn95; }
+        @keyframes zoomIn95 { 
+            from { opacity: 0; transform: scale(0.96); } 
+            to { opacity: 1; transform: scale(1); } 
+        }
+
+        .slide-in-from-bottom-2 { --tw-ty: 0.5rem; animation-name: slideInBottom; }
+        .slide-in-from-bottom-4 { --tw-ty: 1rem; animation-name: slideInBottom; }
+        .slide-in-from-bottom-12 { --tw-ty: 3rem; animation-name: slideInBottom; }
+        
+        @keyframes slideInBottom {
+            from { opacity: 0; transform: translateY(var(--tw-ty)); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-from-top-2 { --tw-ty: -0.5rem; animation-name: slideInTop; }
+        .slide-in-from-top-4 { --tw-ty: -1rem; animation-name: slideInTop; }
+        
+        @keyframes slideInTop {
+            from { opacity: 0; transform: translateY(var(--tw-ty)); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-from-left-2 { --tw-tx: -0.5rem; animation-name: slideInLeft; }
+        .slide-in-from-left-6 { --tw-tx: -1.5rem; animation-name: slideInLeft; }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(var(--tw-tx)); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .slide-in-from-right-4 { --tw-tx: 1rem; animation-name: slideInRight; }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(var(--tw-tx)); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+          10%, 90% { transform: translate3d(-1px, 0, 0); }
+          20%, 80% { transform: translate3d(2px, 0, 0); }
+          30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+          40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Utilities */
+        .font-mono {
+            font-family: "JetBrains Mono", monospace;
+            font-variant-ligatures: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .mask-gradient-r {
+            mask-image: linear-gradient(to right, transparent, black 10px, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black 90%, transparent);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "jszip": "https://esm.sh/jszip@3.10.1",
+    "yjs": "https://esm.sh/yjs@13.6.15",
+    "y-webrtc": "https://esm.sh/y-webrtc@10.3.0?external=yjs",
+    "firebase/": "https://esm.sh/firebase@^12.7.0/",
+    "@dnd-kit/core": "https://esm.sh/@dnd-kit/core@6.1.0",
+    "@dnd-kit/sortable": "https://esm.sh/@dnd-kit/sortable@8.0.0",
+    "@dnd-kit/utilities": "https://esm.sh/@dnd-kit/utilities@3.2.2",
+    "cos-js-sdk-v5": "https://esm.sh/cos-js-sdk-v5@1.8.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

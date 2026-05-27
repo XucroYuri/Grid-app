@@ -1,0 +1,7 @@
+{
+  "name": "Grid-Cine Director",
+  "description": "GCDir v3.0 Beta | Enterprise AI Storyboard Console\nFeatures: L1-L4 Parallel Pipeline, Sora.hk Video Integration, and 3x3 Matrix Reasoning.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
