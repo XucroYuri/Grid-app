@@ -46,6 +46,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({ onOpenProKey }) => {
             setInspectorTab={editorCtrl.setInspectorTab}
             isProcessing={editorCtrl.isProcessing}
             scriptHasContent={!!editorCtrl.script.trim()}
+            readOnly={editorCtrl.isReadOnly}
             handleMagicFormat={editorCtrl.handleMagicFormat}
             canProceedToStoryboard={!!editorCtrl.structuredScript}
             handleProceedToStoryboarding={editorCtrl.handleProceedToStoryboarding}

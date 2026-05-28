@@ -16,7 +16,7 @@ export type InspectorTab = 'BREAKDOWN' | 'LINT';
 export function useScriptEditorController() {
   const {
     script, setScript, currentProject, modifyProject, saveProject, updateAnalysisForProject,
-    style, aspectRatio, imageSize, lang, setActiveModule
+    style, aspectRatio, imageSize, lang, setActiveModule, isReadOnly
   } = useGlobalContext();
   const { user } = useAuth();
   const { addToast } = useToast();
@@ -65,6 +65,10 @@ export function useScriptEditorController() {
 
   const handleMagicFormat = async () => {
       if (!script.trim() || !user) return;
+      if (isReadOnly) {
+          addToast('Project is read-only', 'error');
+          return;
+      }
       
       if (!hasGeminiRuntimeKey()) {
           addToast("Gemini API Key Missing", "error");
@@ -99,6 +103,10 @@ export function useScriptEditorController() {
 
   const handleProceedToStoryboarding = async () => {
       if (!structuredScript || !user) return;
+      if (isReadOnly) {
+          addToast('Project is read-only', 'error');
+          return;
+      }
 
       const storyboardScript = serializeProductionScriptForStoryboard(structuredScript);
       if (!storyboardScript.trim()) {
@@ -138,7 +146,7 @@ export function useScriptEditorController() {
       }
   };
 
-  return { script, setScript, isProcessing, structuredScript, setStructuredScript, viewMode, setViewMode, inspectorTab, setInspectorTab, jsonError, setJsonError, stats, handleMagicFormat, handleExportJson: () => {
+  return { script, setScript, isProcessing, structuredScript, setStructuredScript, viewMode, setViewMode, inspectorTab, setInspectorTab, jsonError, setJsonError, stats, isReadOnly, handleMagicFormat, handleExportJson: () => {
       if (!structuredScript) return;
       const url = URL.createObjectURL(new Blob([JSON.stringify(structuredScript, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = `script_${Date.now()}.json`; a.click();

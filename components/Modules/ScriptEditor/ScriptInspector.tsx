@@ -10,6 +10,7 @@ interface ScriptInspectorProps {
   setInspectorTab: (t: InspectorTab) => void;
   isProcessing: boolean;
   scriptHasContent: boolean;
+  readOnly?: boolean;
   handleMagicFormat: () => void;
   canProceedToStoryboard?: boolean;
   handleProceedToStoryboarding?: () => void;
@@ -21,6 +22,7 @@ export const ScriptInspector: React.FC<ScriptInspectorProps> = ({
   setInspectorTab,
   isProcessing,
   scriptHasContent,
+  readOnly = false,
   handleMagicFormat,
   canProceedToStoryboard,
   handleProceedToStoryboarding
@@ -62,7 +64,7 @@ export const ScriptInspector: React.FC<ScriptInspectorProps> = ({
                 </p>
                 <button 
                     onClick={handleMagicFormat}
-                    disabled={isProcessing || !scriptHasContent}
+                    disabled={readOnly || isProcessing || !scriptHasContent}
                     className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-500/30 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2"
                 >
                     {isProcessing && <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
@@ -81,7 +83,7 @@ export const ScriptInspector: React.FC<ScriptInspectorProps> = ({
                     </p>
                     <button
                         onClick={handleProceedToStoryboarding}
-                        disabled={isProcessing || !handleProceedToStoryboarding}
+                        disabled={readOnly || isProcessing || !handleProceedToStoryboarding}
                         className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2"
                     >
                         {t('proceedToStoryboarding' as any) || 'Proceed to Storyboarding'}

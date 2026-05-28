@@ -111,7 +111,8 @@ describe('useScriptEditorController P0.1 hardening', () => {
       aspectRatio: AspectRatio.RATIO_16_9,
       imageSize: ImageSize.SIZE_1K,
       lang: 'en',
-      setActiveModule: vi.fn()
+      setActiveModule: vi.fn(),
+      isReadOnly: false
     };
   });
 
@@ -127,6 +128,19 @@ describe('useScriptEditorController P0.1 hardening', () => {
     expect(mocks.enqueue).toHaveBeenCalledOnce();
     expect(mocks.runStandardizer).toHaveBeenCalledWith('INT. OBSERVATORY - MIDNIGHT');
     expect(mocks.addToast).not.toHaveBeenCalledWith('Zenmux API Key Missing', 'error');
+  });
+
+  it('blocks Magic Format when the current project is read-only', async () => {
+    mocks.globalContext.isReadOnly = true;
+    const { result } = renderHook(() => useScriptEditorController());
+
+    await act(async () => {
+      await result.current.handleMagicFormat();
+    });
+
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(mocks.runStandardizer).not.toHaveBeenCalled();
+    expect(mocks.addToast).toHaveBeenCalledWith('Project is read-only', 'error');
   });
 
   it('serializes L0 metadata into the storyboard flow and persists partial/final analysis on one project id', async () => {
@@ -159,5 +173,22 @@ describe('useScriptEditorController P0.1 hardening', () => {
       })
     );
     expect(mocks.globalContext.setActiveModule).toHaveBeenCalledWith('dashboard');
+  });
+
+  it('blocks Proceed to Storyboarding when the current project is read-only', async () => {
+    mocks.globalContext.isReadOnly = true;
+    const { result } = renderHook(() => useScriptEditorController());
+
+    act(() => {
+      result.current.setStructuredScript(l0);
+    });
+
+    await act(async () => {
+      await result.current.handleProceedToStoryboarding();
+    });
+
+    expect(mocks.analyze).not.toHaveBeenCalled();
+    expect(mocks.globalContext.saveProject).not.toHaveBeenCalled();
+    expect(mocks.addToast).toHaveBeenCalledWith('Project is read-only', 'error');
   });
 });

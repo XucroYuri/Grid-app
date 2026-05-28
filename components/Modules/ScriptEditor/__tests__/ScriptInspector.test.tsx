@@ -53,4 +53,23 @@ describe('ScriptInspector storyboard action', () => {
 
     expect(onProceed).toHaveBeenCalledOnce();
   });
+
+  it('disables AI actions when the script editor is read-only', () => {
+    render(
+      <ScriptInspector
+        stats={{ sceneCount: 1, totalDialogues: 0, sortedChars: [], props: [] }}
+        inspectorTab="BREAKDOWN"
+        setInspectorTab={vi.fn()}
+        isProcessing={false}
+        scriptHasContent
+        readOnly
+        handleMagicFormat={vi.fn()}
+        canProceedToStoryboard
+        handleProceedToStoryboarding={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Run Format/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Proceed to Storyboarding/i })).toBeDisabled();
+  });
 });
