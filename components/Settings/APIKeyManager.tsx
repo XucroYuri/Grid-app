@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useGlobalContext } from '../../contexts/GlobalContext';
 import { APIKeyInput } from './APIKeyInput';
 import { useTranslation } from '../../i18n';
+import type { VideoProviderId } from '../../services/video/types';
 
 interface APIKeyManagerProps {
   onClose: () => void;
@@ -11,8 +12,17 @@ interface APIKeyManagerProps {
 export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ onClose }) => {
   const { apiConfig, setApiConfig, lang } = useGlobalContext();
   const t = useTranslation(lang);
-  const [keys, setKeys] = useState(apiConfig);
+  const [keys, setKeys] = useState({
+      ...apiConfig,
+      volcengine: apiConfig.volcengine || ''
+  });
   const [isSaved, setIsSaved] = useState(false);
+
+  const selectedVideoProvider: VideoProviderId = keys.videoProvider || (keys.volcengine ? 'volcengine-seedance' : 'sora-hk');
+
+  const setVideoProvider = (provider: VideoProviderId) => {
+      setKeys({ ...keys, videoProvider: provider });
+  };
 
   const handleSaveKeys = () => {
       setApiConfig(keys);
@@ -56,10 +66,45 @@ export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ onClose }) => {
                     value={keys.sorahk}
                     onChange={(v) => setKeys({...keys, sorahk: v})}
                     placeholder="sora-..."
-                    description="[VIDEO] 视频生成专用通道。所有视频请求均强制通过 Sora.hk 处理。"
+                    description="[VIDEO] 兼容保留的视频生成通道，可作为 Seedance 之外的 fallback。"
                     color="purple"
                     link={{ url: "https://sora.hk", text: "获取密钥" }}
                 />
+
+                <APIKeyInput 
+                    label="Volcengine Ark (Seedance)"
+                    value={keys.volcengine}
+                    onChange={(v) => setKeys({...keys, volcengine: v})}
+                    placeholder="ark-..."
+                    description="[VIDEO] Seedance 2.0 官方 Ark API Key，用于单镜头文生/图生视频任务。"
+                    color="emerald"
+                    link={{ url: "https://console.volcengine.com/ark", text: "获取密钥" }}
+                />
+
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">Video Provider</span>
+                        <span className="text-[9px] text-[var(--md-sys-color-outline)] uppercase tracking-widest">Local BYOK</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-[var(--md-sys-color-surface-container)] p-1 border border-[var(--md-sys-color-outline-variant)]">
+                        <button
+                            type="button"
+                            aria-pressed={selectedVideoProvider === 'sora-hk'}
+                            onClick={() => setVideoProvider('sora-hk')}
+                            className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${selectedVideoProvider === 'sora-hk' ? 'bg-purple-600 text-white shadow-sm' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]'}`}
+                        >
+                            Sora.hk
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={selectedVideoProvider === 'volcengine-seedance'}
+                            onClick={() => setVideoProvider('volcengine-seedance')}
+                            className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${selectedVideoProvider === 'volcengine-seedance' ? 'bg-emerald-600 text-white shadow-sm' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]'}`}
+                        >
+                            Seedance 2.0
+                        </button>
+                    </div>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-[var(--md-sys-color-outline-variant)]">
