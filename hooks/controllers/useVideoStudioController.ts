@@ -10,6 +10,7 @@ import { GoogleGenAI } from "@google/genai";
 import { apiDispatcher } from '../../services/queueService';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { VideoServiceFactory, resolveVideoProviderId } from '../../services/video/VideoServiceFactory';
 
 export function useVideoStudioController() {
   const { user } = useAuth();
@@ -103,7 +104,7 @@ export function useVideoStudioController() {
           const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
           const response = await ai.models.generateContent({
               model: 'gemini-3-flash-preview',
-              contents: `Rewrite this video prompt to be hyper-realistic and cinematic for Sora/Veo. Input: "${customPrompt}"`
+              contents: `Rewrite this video prompt to be hyper-realistic and cinematic for AI video generation. Input: "${customPrompt}"`
           });
           const enhanced = response.text?.trim();
           if (enhanced) setCustomPrompt(enhanced);
@@ -137,7 +138,8 @@ export function useVideoStudioController() {
   const handleGenerate = async () => {
       if (!activeShot || !user) return;
       
-      const providerId = 'sora-hk';
+      const providerId = resolveVideoProviderId(apiConfig);
+      const provider = VideoServiceFactory.getProvider(providerId, apiConfig);
       const effectiveStyle = isGlobalStyleEnabled ? globalStyle : style;
       
       const finalPrompt = SORA2_VIDEO_PROMPT_CONSTRUCTOR(
@@ -164,12 +166,12 @@ export function useVideoStudioController() {
                   prompt: finalPrompt,
                   baseImageUsed: useSourceImage && !!currentImageUrl,
                   timestamp: Date.now(),
-                  model: 'sora-1.0',
+                  model: provider.modelId,
                   providerId: providerId,
                   generationParams: { duration, motionStrength }
               };
               await saveShotVideo(activeShot.shot_id, blob, metadata);
-              addToast("Video generated via Sora.hk", "success");
+              addToast(`Video generated via ${provider.name}`, "success");
           },
           providerId,
           activeShot.shot_id,

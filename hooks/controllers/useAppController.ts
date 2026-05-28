@@ -13,6 +13,7 @@ import { Shot, GlobalTaskStatus, VideoGenerationMeta } from '../../types';
 import { useToast } from '../../contexts/ToastContext';
 import { constructStoryboardPrompt } from '../../services/geminiService';
 import { SORA2_VIDEO_PROMPT_CONSTRUCTOR, StoryboardContext } from '../../prompts/index';
+import { VideoServiceFactory, resolveVideoProviderId } from '../../services/video/VideoServiceFactory';
 
 export function useAppController() {
   const { user } = useAuth();
@@ -250,7 +251,8 @@ export function useAppController() {
       const effectiveStyle = isGlobalStyleEnabled ? globalStyle : style;
       const shotMeta = activeShot.audiovisual_content;
       
-      let providerId = 'sora-hk';
+      const providerId = resolveVideoProviderId(apiConfig);
+      const provider = VideoServiceFactory.getProvider(providerId, apiConfig);
       let videoPrompt = SORA2_VIDEO_PROMPT_CONSTRUCTOR(coreAction, effectiveStyle, shotMeta?.camera_movement || "Cinematic", "Medium", context, shotMeta);
 
       let base64Image: string | undefined = undefined;
@@ -274,11 +276,11 @@ export function useAppController() {
               const timestamp = Date.now();
               const metadata: VideoGenerationMeta = {
                   prompt: videoPrompt, baseImageUsed: !!base64Image, timestamp,
-                  model: 'sora-1.0',
+                  model: provider.modelId,
                   providerId, generationParams: { useImage }
               };
               await saveShotVideo(activeShot.shot_id, blob, metadata);
-              if (isMounted.current) addToast("Video generated via Sora.hk", "success");
+              if (isMounted.current) addToast(`Video generated via ${provider.name}`, "success");
           }, 
           providerId,
           activeShot.shot_id,

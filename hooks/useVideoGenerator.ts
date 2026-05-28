@@ -1,9 +1,10 @@
 
 import { useState } from 'react';
-import { VideoServiceFactory } from '../services/video/VideoServiceFactory';
+import { VideoServiceFactory, resolveVideoProviderId } from '../services/video/VideoServiceFactory';
 import { apiDispatcher } from '../services/queueService';
 import { useAuth } from '../contexts/AuthContext';
 import { useUIConfigContext } from '../contexts/UIConfigContext';
+import type { VideoProviderId } from '../services/video/types';
 
 interface VideoOptions {
     duration?: number;
@@ -24,7 +25,7 @@ export function useVideoGenerator() {
     imageInput: string | undefined,
     options: VideoOptions,
     onSuccess: (url: string) => Promise<void>,
-    providerId: string = 'sora-hk',
+    providerId?: VideoProviderId,
     shotId?: string,
     shotLabel?: string
   ) => {
@@ -33,24 +34,36 @@ export function useVideoGenerator() {
         return;
     }
 
+    const resolvedProviderId = resolveVideoProviderId(apiConfig, providerId);
+    const providerKey = resolvedProviderId === 'volcengine-seedance' ? apiConfig.volcengine : apiConfig.sorahk;
+
     // Check key availability based on provider
-    if (providerId === 'sora-hk' && !apiConfig.sorahk) {
+    if (resolvedProviderId === 'sora-hk' && !providerKey) {
         setError("Sora.hk Key required for Sora generation.");
         return;
     }
 
-    const provider = VideoServiceFactory.getProvider(providerId, apiConfig);
+    if (resolvedProviderId === 'volcengine-seedance' && !providerKey) {
+        setError("Volcengine Ark API Key required for Seedance generation.");
+        return;
+    }
+
+    const provider = VideoServiceFactory.getProvider(resolvedProviderId, apiConfig);
     setError(null);
 
     // Identify if using custom key for routing
-    const useCustomKey = !!apiConfig.sorahk;
+    const useCustomKey = !!providerKey;
 
     try {
       await apiDispatcher.enqueue(
           user.id, 'RENDERING', 'STORYBOARD', `Generating Video: ${shotLabel || 'Active Shot'}`,
           async (taskId, signal) => {
               const opId = await provider.generate({ 
-                  prompt, imageInput, aspectRatio: options.aspectRatio || '16:9', duration: options.duration
+                  prompt,
+                  imageInput,
+                  aspectRatio: options.aspectRatio || '16:9',
+                  duration: options.duration,
+                  modelParams: { motionStrength: options.motionStrength }
               });
 
               let attempts = 0;
