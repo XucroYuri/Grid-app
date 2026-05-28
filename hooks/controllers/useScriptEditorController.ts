@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useGlobalContext } from '../../contexts/GlobalContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { runStandardizer } from '../../services/gemini/analysisService';
@@ -28,11 +28,9 @@ export function useScriptEditorController() {
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('BREAKDOWN');
   const [jsonError, setJsonError] = useState<string | null>(null);
 
-  useMemo(() => {
-      if (currentProject?.analysis?.l0_data) {
-          setStructuredScript(currentProject.analysis.l0_data as any);
-      }
-  }, [currentProject?.metadata.id]);
+  useEffect(() => {
+      setStructuredScript((currentProject?.analysis?.l0_data as ProductionScript | undefined) ?? null);
+  }, [currentProject?.metadata.id, currentProject?.analysis?.l0_data]);
 
   const stats = useMemo(() => {
       if (!structuredScript?.Screenplay?.ScriptSequence) return null;

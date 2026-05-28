@@ -191,4 +191,28 @@ describe('useScriptEditorController P0.1 hardening', () => {
     expect(mocks.globalContext.saveProject).not.toHaveBeenCalled();
     expect(mocks.addToast).toHaveBeenCalledWith('Project is read-only', 'error');
   });
+
+  it('clears structured script when switching to a project without L0 data', async () => {
+    mocks.globalContext.currentProject = {
+      metadata: { id: 'project-with-l0' },
+      analysis: { l0_data: l0 }
+    };
+
+    const { result, rerender } = renderHook(() => useScriptEditorController());
+
+    await waitFor(() => {
+      expect(result.current.structuredScript).toEqual(l0);
+    });
+
+    mocks.globalContext.currentProject = {
+      metadata: { id: 'project-without-l0' },
+      analysis: {}
+    };
+
+    rerender();
+
+    await waitFor(() => {
+      expect(result.current.structuredScript).toBeNull();
+    });
+  });
 });
