@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { Language, AspectRatio, ImageSize, CustomStyle } from '../types';
 import { obfuscate, deobfuscate } from '../utils/security';
+import type { VideoProviderId } from '../services/video/types';
 
 const DEFAULT_STYLE_PROMPT = "Japanese 2D anime style, clean line art, vibrant colors, cel shaded, flat color, high quality digital art";
 
@@ -10,6 +11,8 @@ export type AppModule = 'dashboard' | 'script' | 'video';
 export interface APIConfig {
   zenmux: string;
   sorahk: string;
+  volcengine: string;
+  videoProvider?: VideoProviderId;
 }
 
 export interface UIConfigContextType {
@@ -40,6 +43,12 @@ export interface UIConfigContextType {
 
 const UIConfigContext = createContext<UIConfigContextType | undefined>(undefined);
 
+const isVideoProviderId = (value: unknown): value is VideoProviderId => (
+  value === 'sora-hk' || value === 'volcengine-seedance'
+);
+
+const defaultAPIConfig = (): APIConfig => ({ zenmux: '', sorahk: '', volcengine: '' });
+
 export const UIConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>(() => (localStorage.getItem('gc-lang') as Language) || 'zh');
   const [script, setScript] = useState<string>(localStorage.getItem('gc-draft-script') || '');
@@ -56,7 +65,7 @@ export const UIConfigProvider: React.FC<{ children: ReactNode }> = ({ children }
   // [SECURITY] Initialize API Config with Deobfuscation & Migration
   const [apiConfig, setApiConfigState] = useState<APIConfig>(() => {
     const saved = localStorage.getItem('gc-api-config');
-    if (!saved) return { zenmux: '', sorahk: '' };
+    if (!saved) return defaultAPIConfig();
     try {
         const parsed = JSON.parse(saved);
         // Migration: Check for old 'aihubmix' key if 'zenmux' is missing
@@ -66,11 +75,13 @@ export const UIConfigProvider: React.FC<{ children: ReactNode }> = ({ children }
             
         return {
             zenmux: zenmuxKey,
-            sorahk: parsed.sorahk ? deobfuscate(parsed.sorahk) : ''
+            sorahk: parsed.sorahk ? deobfuscate(parsed.sorahk) : '',
+            volcengine: parsed.volcengine ? deobfuscate(parsed.volcengine) : '',
+            videoProvider: isVideoProviderId(parsed.videoProvider) ? parsed.videoProvider : undefined
         };
     } catch (e) {
         console.warn("Failed to load/decrypt API config", e);
-        return { zenmux: '', sorahk: '' };
+        return defaultAPIConfig();
     }
   });
 
@@ -92,7 +103,9 @@ export const UIConfigProvider: React.FC<{ children: ReactNode }> = ({ children }
       try {
           const secureStore = {
               zenmux: newConfig.zenmux ? obfuscate(newConfig.zenmux) : '',
-              sorahk: newConfig.sorahk ? obfuscate(newConfig.sorahk) : ''
+              sorahk: newConfig.sorahk ? obfuscate(newConfig.sorahk) : '',
+              volcengine: newConfig.volcengine ? obfuscate(newConfig.volcengine) : '',
+              videoProvider: newConfig.videoProvider || ''
           };
           localStorage.setItem('gc-api-config', JSON.stringify(secureStore));
       } catch (e) {

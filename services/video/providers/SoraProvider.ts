@@ -30,8 +30,15 @@ interface SoraCreateResponse {
 const opCache = new Map<string, { status: VideoStatusResponse, timestamp: number }>();
 
 export class SoraProvider implements IVideoProvider {
-    readonly id = 'sora-hk';
+    readonly id = 'sora-hk' as const;
     readonly name = 'Sora (via Sora.hk)';
+    readonly modelId = 'sora-1.0';
+    readonly capabilities = {
+        supportsTextToVideo: true,
+        supportsImageToVideo: true,
+        supportedAspectRatios: ['16:9', '9:16'] as Array<'16:9' | '9:16'>,
+        supportedDurations: [5, 10]
+    };
     private apiKey: string;
     private baseUrl = 'https://api.sora.hk/v1';
 
@@ -46,7 +53,7 @@ export class SoraProvider implements IVideoProvider {
         const payload = {
             prompt: params.prompt,
             aspect_ratio: params.aspectRatio === '9:16' ? '9:16' : '16:9',
-            model: "sora-1.0",
+            model: this.modelId,
             duration: params.duration || 10,
             image_url: params.imageInput && params.imageInput.startsWith('http') ? params.imageInput : undefined,
             input_image: params.imageInput && !params.imageInput.startsWith('http') ? params.imageInput : undefined
