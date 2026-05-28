@@ -5,6 +5,7 @@ import { ProjectProvider, useProjectContext } from '../ProjectContext';
 import { ScriptAnalysis, User } from '../../types';
 
 const mocks = vi.hoisted(() => ({
+  modifyProject: vi.fn(),
   updateAnalysisForProject: vi.fn(),
   consoleWarn: vi.fn()
 }));
@@ -55,7 +56,7 @@ vi.mock('../../hooks/useHistoryManager', () => ({
     historyMeta: [],
     blobUrlCache: {},
     resolvedAssetMap: {},
-    modifyProject: vi.fn(),
+    modifyProject: mocks.modifyProject,
     addAsset: vi.fn(),
     addAssetToShot: vi.fn(),
     removeAssetFromShot: vi.fn(),
@@ -81,8 +82,19 @@ const ReadonlyProbe = () => {
   );
 };
 
+const ModifyProbe = () => {
+  const projectContext = useProjectContext();
+
+  return (
+    <button onClick={() => void projectContext.modifyProject(prev => prev)}>
+      Modify Project
+    </button>
+  );
+};
+
 describe('ProjectContext read-only protections', () => {
   beforeEach(() => {
+    mocks.modifyProject.mockReset();
     mocks.updateAnalysisForProject.mockReset();
     mocks.consoleWarn.mockReset();
     vi.spyOn(console, 'warn').mockImplementation(mocks.consoleWarn);
@@ -105,5 +117,20 @@ describe('ProjectContext read-only protections', () => {
       expect(mocks.consoleWarn).toHaveBeenCalledWith('Operation blocked: Read-only mode.');
     });
     expect(mocks.updateAnalysisForProject).not.toHaveBeenCalled();
+  });
+
+  it('blocks direct project modification when the current project is read-only', async () => {
+    render(
+      <ProjectProvider>
+        <ModifyProbe />
+      </ProjectProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /modify project/i }));
+
+    await waitFor(() => {
+      expect(mocks.consoleWarn).toHaveBeenCalledWith('Operation blocked: Read-only mode.');
+    });
+    expect(mocks.modifyProject).not.toHaveBeenCalled();
   });
 });

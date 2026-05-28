@@ -201,11 +201,15 @@ export const ProjectProvider: React.FC<{ children: ReactNode }> = ({ children })
   const wrappedReorderShot = useCallback((...args: Parameters<typeof historyManager.reorderShot>) =>
       withSafeCheck(() => historyManager.reorderShot(...args)), [historyManager, withSafeCheck]);
 
+  const wrappedModifyProject = useCallback((...args: Parameters<typeof historyManager.modifyProject>) =>
+      withSafeCheck(() => historyManager.modifyProject(...args)), [historyManager, withSafeCheck]);
+
   const wrappedUpdateAnalysisForProject = useCallback((...args: Parameters<typeof historyManager.updateAnalysisForProject>) =>
       withSafeCheck(() => historyManager.updateAnalysisForProject(...args)), [historyManager, withSafeCheck]);
 
   const value = {
     ...historyManager,
+    modifyProject: wrappedModifyProject,
     // Override with guarded versions
     addAsset: wrappedAddAsset,
     addAssetToShot: wrappedAddAssetToShot,
